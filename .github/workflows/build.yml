@@ -4,19 +4,26 @@ name: Build FrancoKeyboardd APK
 on:
   workflow_dispatch:
   push:
-    branches: ["main", "master"]
+    branches:
+      - main
+      - master
+
+permissions:
+  contents: read
 
 jobs:
   build:
+    name: Build FrancoKeyboardd
     runs-on: ubuntu-latest
+
     steps:
-      - name: Checkout
+      - name: Checkout repository
         uses: actions/checkout@v4
 
       - name: Extract project
         run: |
-          mkdir project
-          unzip FrancoKeyboardd-project.zip -d project
+          mkdir -p project
+          unzip -o FrancoKeyboardd-project.zip -d project
 
       - name: Set up Java
         uses: actions/setup-java@v4
@@ -29,11 +36,18 @@ jobs:
         with:
           gradle-version: '8.9'
 
+      - name: Fix Java compilation error
+        run: |
+          sed -i 's/this::requestHideSelf/() -> requestHideSelf(0)/' project/app/src/main/java/com/yacine/francokeyboard/FrancoInputMethodService.java
+
       - name: Build APK
-        run: cd project && gradle assembleDebug
+        run: |
+          cd project
+          gradle assembleDebug
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: FrancoKeyboardd-APK
           path: project/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
