@@ -13,17 +13,21 @@ permissions:
 
 jobs:
   build:
-    name: Build FrancoKeyboardd
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout repository
+      - name: Checkout
         uses: actions/checkout@v4
 
       - name: Extract project
         run: |
           mkdir -p project
           unzip -o FrancoKeyboardd-project.zip -d project
+
+      - name: Install new keyboard source
+        run: |
+          mkdir -p project/app/src/main/java/com/yacine/francokeyboard
+          cp app/src/main/java/com/yacine/francokeyboard/FrancoInputMethodService.java project/app/src/main/java/com/yacine/francokeyboard/FrancoInputMethodService.java
 
       - name: Set up Java
         uses: actions/setup-java@v4
@@ -35,10 +39,6 @@ jobs:
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
-
-      - name: Fix Java compilation error
-        run: |
-          sed -i 's/this::requestHideSelf/() -> requestHideSelf(0)/' project/app/src/main/java/com/yacine/francokeyboard/FrancoInputMethodService.java
 
       - name: Build APK
         run: |
